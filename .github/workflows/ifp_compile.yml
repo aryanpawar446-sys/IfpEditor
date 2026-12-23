@@ -13,12 +13,12 @@ jobs:
           mkdir -p out_ifp && : > out_ifp/compile_report.txt
           for g in tools/gen_*_ifp.py; do
             [ -f "$g" ] || continue
-            b=$(basename "$g" .py \vert{} sed 's/^gen_//; s/_ifp$//')
+            b="${g##*/}"; b="${b#gen_}"; b="${b%_ifp.py}"
             python3 "$g" "out_ifp/${b}.ifp" "out_ifp/${b}.json" | tee -a out_ifp/compile_report.txt
           done
           for j in compile_src/*.json; do
             [ -f "$j" ] || continue
-            b=$(basename "$j" .json)
+            b="${j##*/}"; b="${b%.json}"
             python3 tools/ifp_tool.py compile "$j" "out_ifp/${b}.ifp" | tee -a out_ifp/compile_report.txt
           done
           for f in out_ifp/*.ifp; do
