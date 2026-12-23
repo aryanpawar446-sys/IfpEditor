@@ -1,0 +1,29 @@
+name: IFP Compiler
+on:
+  push:
+    paths: ['compile_src/*.json', 'tools/*.py', '.github/workflows/ifp_compile.yml']
+  workflow_dispatch:
+jobs:
+  compile-ifp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out_ifp && : > out_ifp/compile_report.txt
+          for g in tools/gen_*_ifp.py; do
+            [ -f "$g" ] || continue
+            b=$(basename "$g" .py \vert{} sed 's/^gen_//; s/_ifp$//')
+            python3 "$g" "out_ifp/${b}.ifp" "out_ifp/${b}.json" | tee -a out_ifp/compile_report.txt
+          done
+          for j in compile_src/*.json; do
+            [ -f "$j" ] || continue
+            b=$(basename "$j" .json)
+            python3 tools/ifp_tool.py compile "$j" "out_ifp/${b}.ifp" | tee -a out_ifp/compile_report.txt
+          done
+          for f in out_ifp/*.ifp; do
+            [ -f "$f" ] || continue
+            python3 tools/ifp_tool.py verify "$f" | tee -a out_ifp/compile_report.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: compiled-ifp, path: out_ifp/* }
