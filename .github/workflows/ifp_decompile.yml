@@ -1,0 +1,20 @@
+name: IFP Decompiler
+on:
+  push:
+    paths: ['to_decompile/*.ifp', '.github/workflows/ifp_decompile.yml']
+  workflow_dispatch:
+jobs:
+  decompile-ifp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out_dec && : > out_dec/decompile_report.txt
+          for f in to_decompile/*.ifp; do
+            [ -f "$f" ] || continue
+            b=$(basename "$f" .ifp)
+            python3 tools/ifp_tool.py decompile "$f" "out_dec/${b}.json" "out_dec/${b}_info.txt" | tee -a out_dec/decompile_report.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: decompiled-ifp, path: out_dec/* }
