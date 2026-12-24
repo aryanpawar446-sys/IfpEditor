@@ -70,25 +70,25 @@ make_pose = lambda ov, pos=(0.0,0.0,0.05): ({**BASE, **ov}, pos)
 
 def ride_pose(sway=0.0, crouch=0.0, carve=0.0):
     return make_pose({
-        0: root_q(-62+carve*8, 4+crouch*6, carve*16+sway*4),
-        2: spine_q(2, 12+carve*5, carve*8, 14+crouch*6), 3: spine_q(3, 18+carve*6, carve*6, 12+crouch*5),
-        4: spine_q(4, 12, -carve*4, -8), 5: spine_q(5, 32-carve*8, -carve*6, -16),
-        32: arm_l(16-sway*10+carve*12, 26+carve*18, -10), 33: bend_z(32+crouch*10),
-        22: arm_r(18+sway*10-carve*12, -22+carve*15, 10), 23: bend_z(38+crouch*8),
-        41: thigh_l(26+crouch*10, 18, -8), 42: bend_z(38+crouch*14+max(0,carve)*8), 43: qmul(BASE[43], qaxis('z', 14)),
-        51: thigh_r(18+crouch*10, 22, 10), 52: bend_z(34+crouch*14+max(0,-carve)*8), 53: qmul(BASE[53], qaxis('z', 12)),
-    }, (0.0, 0.0, -0.10 - crouch*0.08 + sway*0.025))
+        0: root_q(-68+carve*10, 6+crouch*8, carve*24+sway*6),
+        2: spine_q(2, 16+carve*7, carve*12, 18+crouch*8), 3: spine_q(3, 22+carve*8, carve*10, 14+crouch*6),
+        4: spine_q(4, 14, -carve*6, -10), 5: spine_q(5, 38-carve*10, -carve*8, -20),
+        32: arm_l(8-sway*14+carve*18, 38+carve*22, -16), 33: bend_z(36+crouch*12),
+        22: arm_r(10+sway*14-carve*18, -34+carve*18, 16), 23: bend_z(42+crouch*10),
+        41: thigh_l(38+crouch*14, 24, -10), 42: bend_z(52+crouch*18+max(0,carve)*12), 43: qmul(BASE[43], qaxis('z', 18)),
+        51: thigh_r(28+crouch*14, 28, 12), 52: bend_z(48+crouch*18+max(0,-carve)*12), 53: qmul(BASE[53], qaxis('z', 16)),
+    }, (0.0, 0.0, -0.14 - crouch*0.10 + sway*0.03))
 
 def prone_pose(ph=0.0):
     ls, rs, lc, rc = math.sin(ph), math.sin(ph+math.pi), math.cos(ph), math.cos(ph+math.pi)
     return make_pose({
-        0: root_q(0, -78, ls*7), 2: spine_q(2, ls*5, 0, -12), 3: spine_q(3, ls*7, 0, -20),
-        4: spine_q(4, 0, 0, -14), 5: spine_q(5, 0, 0, -24),
-        32: arm_l(25+max(0,-lc)*35, ls*58+18, lc*15), 33: bend_z(24+max(0,lc)*38),
-        22: arm_r(25+max(0,-rc)*35, rs*58+18, rc*15), 23: bend_z(24+max(0,rc)*38),
-        41: thigh_l(-8+ls*6, 6), 42: bend_z(16+max(0,ls)*14),
-        51: thigh_r(-8+rs*6, 6), 52: bend_z(16+max(0,rs)*14),
-    }, (0.0, 0.0, 0.04 + 0.015*math.sin(2*ph)))
+        0: root_q(0, -76, ls*9), 2: spine_q(2, ls*6, 0, -16), 3: spine_q(3, ls*8, 0, -28),
+        4: spine_q(4, 0, 0, -18), 5: spine_q(5, 0, 0, -32),
+        32: arm_l(20+max(0,-lc)*42, ls*70+22, lc*20), 33: bend_z(28+max(0,lc)*46),
+        22: arm_r(20+max(0,-rc)*42, rs*70+22, rc*20), 23: bend_z(28+max(0,rc)*46),
+        41: thigh_l(-10+ls*10, 8), 42: bend_z(20+max(0,ls)*22),
+        51: thigh_r(-10+rs*10, 8), 52: bend_z(20+max(0,rs)*22),
+    }, (0.0, 0.0, 0.05 + 0.02*math.sin(2*ph)))
 
 def build_anims():
     p0,pos0 = prone_pose(0.0)
@@ -108,11 +108,11 @@ def build_anims():
         41:thigh_l(20,18),42:bend_z(30),51:thigh_r(15,16),52:bend_z(28)}, (0,-0.60,-0.70))
     d6 = lambda i: 0.55 + 0.45*math.sin((i/6.0)*2*math.pi - math.pi/2)
     return [
-        ("surf_paddle", [(i*15, *prone_pose((i/8.0)*2*math.pi)) for i in range(9)]),
+        ("surf_paddle", [(i*11, *prone_pose((i/8.0)*2*math.pi)) for i in range(9)]),
         ("surf_popup",  [(0,p0,pos0),(10,pp,posp),(22,pt,post),(36,pm,(0,0,-0.14)),(48,pe,pose),(60,ps,poss)]),
         ("surf_ride",   [(i*18, *ride_pose(math.sin(i*math.pi/4), 0.25+0.25*math.sin(i*math.pi/2), 0.22*math.sin(i*math.pi/4+0.5))) for i in range(9)]),
-        ("surf_carve_l",[(i*16, *ride_pose(-d6(i)*0.6, 0.45+0.35*d6(i), -0.35-0.85*d6(i))) for i in range(7)]),
-        ("surf_carve_r",[(i*16, *ride_pose(d6(i)*0.6, 0.45+0.35*d6(i), 0.35+0.85*d6(i))) for i in range(7)]),
+        ("surf_carve_l",[(i*16, *ride_pose(-d6(i)*0.6, 0.45+0.35*d6(i), -0.45-1.05*d6(i))) for i in range(7)]),
+        ("surf_carve_r",[(i*16, *ride_pose(d6(i)*0.6, 0.45+0.35*d6(i), 0.45+1.05*d6(i))) for i in range(7)]),
         ("surf_wipeout",[(0,w0,wp0),(12,w1,wp1),(26,w2,wp2),(48,w3,wp3),(72,w4,wp4)]),
     ]
 
